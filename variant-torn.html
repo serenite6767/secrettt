@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <title>для настюши — набросок</title>
+  <meta name="description" content="Тестовый вариант: рисованный набросок на бумаге." />
+  <meta name="theme-color" content="#f5f3ee" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Neucha&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖊️</text></svg>"
+  />
+  <style>
+    /* =====================================================
+       ТЕСТОВЫЙ ВАРИАНТ — набросок на бумаге
+       белый лист, рукописные линии, соринки
+       ===================================================== */
+    :root {
+      --paper: #f5f3ee;
+      --ink: #16140f;
+      --muted: #6d6a63;
+      --font-hand: "Neucha", "Segoe Print", "Comic Sans MS", cursive;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      font-family: var(--font-hand);
+      color: var(--ink);
+      background:
+        radial-gradient(60% 40% at 72% 16%, rgba(22, 20, 15, 0.035), rgba(22, 20, 15, 0) 70%),
+        radial-gradient(50% 40% at 18% 86%, rgba(22, 20, 15, 0.03), rgba(22, 20, 15, 0) 70%),
+        var(--paper);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* ---------- текстура бумаги ---------- */
+    .paper-grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.06;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+    }
+
+    /* ---------- соринки и точки (canvas) ---------- */
+    .speckles {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* ---------- каракули на полях ---------- */
+    .doodle {
+      position: fixed;
+      z-index: 1;
+      color: var(--ink);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    /* ---------- само-рисующиеся каракули ---------- */
+    .sketchy {
+      position: fixed;
+      z-index: 1;
+      color: var(--ink);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+
+    .sketchy path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: sketch-draw var(--dur, 9s) linear infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    @keyframes sketch-draw {
+      0% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
+      6% {
+        opacity: 0.9;
+      }
+      46% {
+        stroke-dashoffset: 0;
+      }
+      78% {
+        stroke-dashoffset: 0;
+        opacity: 0.9;
+      }
+      92% {
+        stroke-dashoffset: 1;
+        opacity: 0.15;
+      }
+      100% {
+        stroke-dashoffset: 1;
+        opacity: 0;
+      }
+    }
+
+    .sketchy--1 {
+      left: 7vw;
+      top: 18vh;
+      width: clamp(60px, 9vw, 110px);
+    }
+
+    .sketchy--2 {
+      right: 8vw;
+      top: 12vh;
+      width: clamp(54px, 8vw, 100px);
+      --dur: 11s;
+      --delay: 2.4s;
+    }
+
+    .sketchy--3 {
+      left: 12vw;
+      bottom: 16vh;
+      width: clamp(70px, 10vw, 120px);
+      --dur: 13s;
+      --delay: 4.6s;
+    }
+
+    .sketchy--4 {
+      right: 6vw;
+      bottom: 10vh;
+      width: clamp(58px, 8vw, 104px);
+      --dur: 10s;
+      --delay: 1.2s;
+    }
+
+    .sketchy--5 {
+      left: 42vw;
+      top: 6vh;
+      width: clamp(44px, 6vw, 80px);
+      --dur: 12s;
+      --delay: 6s;
+    }
+
+    /* ---------- блуждающие каракули ---------- */
+    .wander {
+      position: fixed;
+      z-index: 1;
+      left: 0;
+      top: 0;
+      color: var(--ink);
+      opacity: 0.5;
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .wander svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .wander--heart {
+      width: clamp(26px, 4vw, 44px);
+      animation: wander-a 46s linear infinite;
+    }
+
+    .wander--star {
+      width: clamp(20px, 3vw, 34px);
+      animation: wander-b 58s linear infinite;
+      animation-delay: -20s;
+    }
+
+    .wander--drop {
+      width: clamp(18px, 2.6vw, 30px);
+      animation: wander-a 64s linear infinite reverse;
+      animation-delay: -12s;
+    }
+
+    @keyframes wander-a {
+      0% {
+        transform: translate(8vw, 72vh) rotate(-8deg);
+      }
+      20% {
+        transform: translate(26vw, 40vh) rotate(10deg);
+      }
+      40% {
+        transform: translate(58vw, 68vh) rotate(-6deg);
+      }
+      60% {
+        transform: translate(76vw, 30vh) rotate(12deg);
+      }
+      80% {
+        transform: translate(46vw, 82vh) rotate(-10deg);
+      }
+      100% {
+        transform: translate(8vw, 72vh) rotate(-8deg);
+      }
+    }
+
+    @keyframes wander-b {
+      0% {
+        transform: translate(82vw, 78vh) rotate(6deg);
+      }
+      25% {
+        transform: translate(60vw, 24vh) rotate(-10deg);
+      }
+      50% {
+        transform: translate(30vw, 55vh) rotate(8deg);
+      }
+      75% {
+        transform: translate(12vw, 26vh) rotate(-6deg);
+      }
+      100% {
+        transform: translate(82vw, 78vh) rotate(6deg);
+      }
+    }
+
+    /* ---------- вспыхивающие соринки ---------- */
+    .pop {
+      position: fixed;
+      z-index: 4;
+      color: var(--ink);
+      line-height: 1;
+      opacity: 0;
+      pointer-events: none;
+      animation: pop-fade 2.2s ease-in-out forwards;
+    }
+
+    @keyframes pop-fade {
+      0% {
+        opacity: 0;
+        transform: scale(0.5) rotate(-10deg);
+      }
+      25% {
+        opacity: 0.75;
+      }
+      60% {
+        opacity: 0.5;
+        transform: scale(1.05) rotate(6deg);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.7) rotate(0deg);
+      }
+    }
+
+    .doodle--star1 {
+      right: 11%;
+      bottom: 15%;
+      width: clamp(26px, 4vw, 40px);
+      transform: rotate(12deg);
+      opacity: 0.5;
+    }
+
+    .doodle--star2 {
+      left: 9%;
+      top: 13%;
+      width: clamp(18px, 3vw, 30px);
+      transform: rotate(-18deg);
+      opacity: 0.45;
+    }
+
+    .doodle--scribble {
+      left: 6%;
+      bottom: 30%;
+      width: clamp(48px, 7vw, 74px);
+      transform: rotate(-8deg);
+      opacity: 0.35;
+    }
+    /* ---------- лист с нарисованной рамкой ---------- */
+    .sketch {
+      position: relative;
+      z-index: 2;
+      width: min(560px, 92vw);
+      margin: 14px 0;
+      padding: clamp(30px, 6vw, 46px) clamp(22px, 5.5vw, 46px) clamp(18px, 4vw, 26px);
+    }
+
+    .frame {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .sketch__inner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    /* ---------- подписи ---------- */
+    .label {
+      margin: 0 0 10px;
+      font-size: 14px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transform: rotate(-2.5deg);
+    }
+
+    .arrow {
+      display: block;
+      width: 30px;
+      margin: 4px auto 0;
+      color: #4a4842;
+      opacity: 0.8;
+      animation: arrow-bob 4.5s ease-in-out infinite;
+    }
+
+    @keyframes arrow-bob {
+      0%,
+      100% {
+        transform: translateY(0) rotate(-2deg);
+      }
+      50% {
+        transform: translateY(5px) rotate(2deg);
+      }
+    }
+
+    /* ---------- сердце ---------- */
+    .heart-wrap {
+      position: relative;
+      display: inline-block;
+      margin: clamp(10px, 2.4vw, 18px) auto 0;
+    }
+
+    .scribble {
+      position: absolute;
+      inset: -18px;
+      color: var(--ink);
+      opacity: 0.5;
+      pointer-events: none;
+      animation: wobble 6s ease-in-out infinite;
+    }
+
+    @keyframes wobble {
+      0%,
+      100% {
+        transform: rotate(-6deg) scale(1);
+      }
+      50% {
+        transform: rotate(-2deg) scale(1.03);
+      }
+    }
+
+    .heart {
+      position: relative;
+      display: block;
+      width: clamp(96px, 25vw, 124px);
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.25s ease;
+    }
+
+    .heart:hover {
+      transform: rotate(-4deg) scale(1.05);
+    }
+
+    .heart:active {
+      transform: scale(0.94);
+    }
+
+    .heart:focus-visible {
+      outline: 2px dashed var(--ink);
+      outline-offset: 8px;
+    }
+
+    .heart svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hint {
+      margin: 6px 0 0;
+      font-size: 17px;
+      color: #5d5951;
+      transform: rotate(-0.8deg);
+    }
+    /* ---------- надпись, как от руки ---------- */
+    .note {
+      position: relative;
+      min-height: 116px;
+      padding-top: 8px;
+    }
+
+    .note__placeholder {
+      position: absolute;
+      left: 50%;
+      top: 26px;
+      font-size: 40px;
+      color: #a9a49a;
+      transform: translateX(-50%) rotate(-8deg);
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+
+    .sheet-open .note__placeholder {
+      opacity: 0;
+    }
+
+    .note__main {
+      margin: 10px 0 0;
+      font-family: var(--font-hand);
+      font-size: clamp(36px, 9vw, 54px);
+      line-height: 1.1;
+      color: var(--ink);
+      transform: rotate(-1.2deg) translateY(10px);
+      opacity: 0;
+      transition: opacity 0.7s ease 0.05s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s;
+    }
+
+    .underline {
+      display: block;
+      width: clamp(150px, 46%, 240px);
+      margin: 0 auto;
+      height: 18px;
+      color: var(--ink);
+      opacity: 0;
+      transition: opacity 0.3s ease 0.35s;
+    }
+
+    .underline path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 0.9s ease 0.4s;
+    }
+
+    .note__sub {
+      margin: 6px 0 0;
+      font-size: clamp(15px, 2.4vw, 17px);
+      color: #5d5951;
+      transform: rotate(0.7deg) translateY(8px);
+      opacity: 0;
+      transition: opacity 0.7s ease 0.25s, transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s;
+    }
+
+    .sheet-open .note__main,
+    .sheet-open .note__sub {
+      opacity: 1;
+      transform: rotate(-1.2deg);
+    }
+
+    .sheet-open .note__sub {
+      transform: rotate(0.7deg);
+    }
+
+    .sheet-open .underline {
+      opacity: 1;
+    }
+
+    .sheet-open .underline path {
+      stroke-dashoffset: 0;
+    }
+
+    /* ---------- разлетающиеся каракули ---------- */
+    .burst {
+      position: fixed;
+      z-index: 6;
+      line-height: 1;
+      color: var(--ink);
+      opacity: 0;
+      pointer-events: none;
+      animation: burst-fly 1.2s ease-out forwards;
+    }
+
+    @keyframes burst-fly {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+      }
+      15% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -140px)))
+          scale(1.1) rotate(var(--rot, 0deg));
+      }
+    }
+
+    /* ---------- шлейф из штрихов ---------- */
+    .trail {
+      position: fixed;
+      z-index: 5;
+      line-height: 1;
+      color: var(--ink);
+      opacity: 0.6;
+      pointer-events: none;
+      animation: trail-fade 0.8s ease-out forwards;
+    }
+
+    @keyframes trail-fade {
+      0% {
+        opacity: 0.6;
+        transform: translate(-50%, -50%) scale(0.8);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% - 46px))
+          scale(0.2) rotate(var(--rot, 0deg));
+      }
+    }
+
+    /* ---------- строка песни внизу ---------- */
+    .lyrics {
+      position: fixed;
+      left: 50%;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      z-index: 5;
+      width: min(560px, 90vw);
+      text-align: center;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .lyrics__text {
+      display: inline-block;
+      max-width: 100%;
+      padding: 2px 14px;
+      font-family: var(--font-hand);
+      font-size: clamp(18px, 3vw, 24px);
+      line-height: 1.35;
+      color: #33302b;
+      background: rgba(245, 243, 238, 0.85);
+      transform: rotate(-0.7deg);
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .lyrics.is-showing .lyrics__text {
+      opacity: 1;
+    }
+
+    /* на паузе слова замирают вместе с музыкой */
+    .lyrics.is-paused .lyrics__word {
+      animation-play-state: paused;
+    }
+
+    /* каждое слово дёргается резко, без плавности (steps) */
+    .lyrics__word {
+      display: inline-block;
+      animation: word-shake var(--dur, 3s) steps(1, end) infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform;
+    }
+
+    @keyframes word-shake {
+      0% {
+        transform: translateY(0) rotate(-1.2deg) scale(1);
+      }
+      12% {
+        transform: translateY(-1.2px) rotate(1.5deg) scale(1.02);
+      }
+      25% {
+        transform: translateY(1px) rotate(-1.6deg) scale(0.99);
+      }
+      38% {
+        transform: translateY(-0.5px) rotate(1.2deg) scale(1.01);
+      }
+      50% {
+        transform: translateY(1.2px) rotate(-1deg) scale(1);
+      }
+      62% {
+        transform: translateY(-0.8px) rotate(1.8deg) scale(1.02);
+      }
+      75% {
+        transform: translateY(0.6px) rotate(-1.8deg) scale(0.985);
+      }
+      87% {
+        transform: translateY(-0.4px) rotate(0.8deg) scale(1.01);
+      }
+      100% {
+        transform: translateY(0) rotate(-1.2deg) scale(1);
+      }
+    }
+
+    /* ---------- телефон: iPhone 13 и похожие ---------- */
+    @media (max-width: 480px) {
+      .sketch {
+        width: min(560px, 93vw);
+        padding: 30px 20px 16px;
+      }
+
+      .heart {
+        width: clamp(90px, 27vw, 110px);
+      }
+
+      .note {
+        min-height: 108px;
+      }
+
+      .sketchy--1 {
+        left: 5vw;
+      }
+
+      .sketchy--2 {
+        right: 5vw;
+      }
+
+      .wander--heart {
+        width: 24px;
+      }
+
+      .wander--star {
+        width: 18px;
+      }
+
+      .wander--drop {
+        width: 15px;
+      }
+
+      .doodle--scribble {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+
+      .sketchy,
+      .wander,
+      .pop {
+        display: none;
+      }
+
+      .lyrics__word {
+        animation: none;
+      }
+
+      .underline path {
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain" aria-hidden="true"></div>
+  <canvas class="speckles" id="speckles" aria-hidden="true"></canvas>
+
+  <!-- само-рисующиеся каракули на полях -->
+  <svg class="sketchy sketchy--1" viewBox="0 0 100 90" aria-hidden="true">
+    <path
+      pathLength="1"
+      d="M50 82 C 22 64 8 46 10 30 C 12 14 30 8 44 18 C 48 21 51 25 52 29 C 54 24 60 15 72 14 C 88 13 92 30 86 44 C 79 60 62 72 50 82 Z"
+    />
+  </svg>
+
+  <svg class="sketchy sketchy--2" viewBox="0 0 40 40" aria-hidden="true">
+    <path
+      pathLength="1"
+      d="M20 6 L20 34 M8 12 L32 28 M32 12 L8 28"
+    />
+  </svg>
+
+  <svg class="sketchy sketchy--3" viewBox="0 0 80 80" aria-hidden="true">
+    <path
+      pathLength="1"
+      d="M40 40 C 34 26 36 16 40 10 M40 40 C 48 28 58 24 68 24 M40 40 C 52 44 62 52 66 62 M40 40 C 30 50 20 54 12 52 M40 40 C 28 36 20 28 16 20 M40 36 a4 4 0 1 0 0.1 0"
+    />
+  </svg>
+
+  <svg class="sketchy sketchy--4" viewBox="0 0 100 40" aria-hidden="true">
+    <path
+      pathLength="1"
+      d="M4 26 C 14 8 24 30 34 16 C 44 4 54 26 64 14 C 72 6 84 12 96 10"
+    />
+  </svg>
+
+  <svg class="sketchy sketchy--5" viewBox="0 0 80 80" aria-hidden="true">
+    <path
+      pathLength="1"
+      d="M40 40 C 46 34 52 40 48 47 C 43 55 31 51 32 40 C 33 26 50 22 59 32 C 70 44 60 62 44 62 C 26 62 16 46 22 30 C 28 12 50 8 64 18"
+    />
+  </svg>
+
+  <!-- блуждающие каракули -->
+  <span class="wander wander--heart" aria-hidden="true">
+    <svg viewBox="0 0 120 110" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 100C25 74 8 54 10 33 12 14 34 6 48 20c4 4 9 10 12 16 3-7 8-14 15-18 14-8 32 2 32 20 0 22-19 42-47 62z" />
+    </svg>
+  </span>
+
+  <span class="wander wander--star" aria-hidden="true">
+    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+      <path d="M20 6 L20 34" />
+      <path d="M8 12 L32 28" />
+      <path d="M32 12 L8 28" />
+    </svg>
+  </span>
+
+  <span class="wander wander--drop" aria-hidden="true">
+    <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+      <path d="M40 40 C 46 34 52 40 48 47 C 43 55 31 51 32 40 C 33 26 50 22 59 32 C 70 44 60 62 44 62 C 26 62 16 46 22 30 C 28 12 50 8 64 18" />
+    </svg>
+  </span>
+
+  <svg class="doodle doodle--star1" viewBox="0 0 40 40" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M20 6 L20 34" />
+      <path d="M8 12 L32 28" />
+      <path d="M32 12 L8 28" />
+    </g>
+  </svg>
+
+  <svg class="doodle doodle--star2" viewBox="0 0 40 40" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M20 6 L20 34" />
+      <path d="M8 12 L32 28" />
+      <path d="M32 12 L8 28" />
+    </g>
+  </svg>
+
+  <svg class="doodle doodle--scribble" viewBox="0 0 80 30" aria-hidden="true">
+    <path
+      d="M4 20 C 14 8 24 26 34 14 C 44 4 54 24 64 12 C 70 6 76 10 76 10"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+  </svg>
+  <main class="sketch" id="sketch">
+    <svg class="frame" id="frameSvg" aria-hidden="true"></svg>
+
+    <div class="sketch__inner">
+      <p class="label">маленький сюрприз</p>
+
+      <svg class="arrow" viewBox="0 0 60 70" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M30 4 C 22 22 38 30 30 46 C 27 52 26 57 27 61" />
+          <path d="M19 54 L28 65 L38 55" />
+        </g>
+      </svg>
+
+      <div class="heart-wrap">
+        <svg class="scribble" viewBox="0 0 200 200" aria-hidden="true">
+          <ellipse
+            cx="100"
+            cy="100"
+            rx="86"
+            ry="78"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-dasharray="16 9 5 11"
+            transform="rotate(-8 100 100)"
+          />
+          <ellipse
+            cx="102"
+            cy="99"
+            rx="92"
+            ry="84"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1"
+            stroke-dasharray="4 14"
+            opacity="0.7"
+            transform="rotate(6 100 100)"
+          />
+        </svg>
+
+        <button class="heart" id="heartBtn" type="button" aria-label="Нажми">
+          <svg viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                stroke-width="4"
+                d="M14 37 C 42 32 98 31 127 36 C 129 42 128 46 127 50 C 96 46 44 47 16 51 C 13 46 13 41 14 37 Z"
+              />
+              <path
+                stroke-width="4"
+                d="M24 60 C 46 56 94 55 116 59 C 119 76 118 92 116 105 C 86 109 52 108 26 104 C 23 90 22 74 24 60 Z"
+              />
+              <path
+                stroke-width="3.6"
+                d="M70 33 C 69 55 69 80 70 107"
+              />
+              <path
+                stroke-width="3.6"
+                d="M69 31 C 57 19 43 21 45 31 C 46 39 59 39 69 33"
+              />
+              <path
+                stroke-width="3.6"
+                d="M70 31 C 82 19 96 23 94 32 C 92 41 80 40 70 33"
+              />
+              <path
+                stroke-width="3.2"
+                d="M66 30 C 66 26 73 25 74 30 C 74 34 67 35 66 30 Z"
+              />
+            </g>
+            <g
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              opacity="0.5"
+              transform="translate(2.5 -1.5) rotate(1 70 60)"
+            >
+              <path stroke-width="1.6" d="M14 37 C 42 32 98 31 127 36 C 129 42 128 46 127 50 C 96 46 44 47 16 51 C 13 46 13 41 14 37 Z" />
+              <path stroke-width="1.6" d="M24 60 C 46 56 94 55 116 59 C 119 76 118 92 116 105 C 86 109 52 108 26 104 C 23 90 22 74 24 60 Z" />
+              <path stroke-width="1.4" d="M70 33 C 69 55 69 80 70 107" />
+              <path stroke-width="1.4" d="M69 31 C 57 19 43 21 45 31 C 46 39 59 39 69 33" />
+              <path stroke-width="1.4" d="M70 31 C 82 19 96 23 94 32 C 92 41 80 40 70 33" />
+            </g>
+          </svg>
+        </button>
+      </div>
+
+      <p class="hint" id="hint">нажми</p>
+
+      <div class="note">
+        <p class="note__placeholder" aria-hidden="true">?</p>
+        <p class="note__main">Я тебя ценю</p>
+        <svg class="underline" viewBox="0 0 260 20" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M4 12 C 40 4, 80 16, 120 9 C 160 3, 200 15, 256 8"
+            pathLength="1"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </svg>
+        <p class="note__sub">больше, чем можно сказать словами</p>
+      </div>
+    </div>
+  </main>
+
+  <div class="lyrics" id="lyrics" hidden>
+    <span class="lyrics__text" id="lyricsText"></span>
+  </div>
+
+  <audio id="track" src="music.mp3" loop preload="auto"></audio>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+      var sketch = document.getElementById("sketch");
+      var frameSvg = document.getElementById("frameSvg");
+      var canvas = document.getElementById("speckles");
+      var heartBtn = document.getElementById("heartBtn");
+      var hint = document.getElementById("hint");
+      var audio = document.getElementById("track");
+      var opened = false;
+
+      /* ---------- соринки и кляксы на бумаге ---------- */
+      function drawSpeckles() {
+        if (!canvas) return;
+
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var w = window.innerWidth;
+        var h = window.innerHeight;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        var count = Math.round((w * h) / 3600);
+        var i;
+        var x;
+        var y;
+        var r;
+        var a;
+
+        for (i = 0; i < count; i++) {
+          x = Math.random() * w;
+          y = Math.random() * h;
+          r = 0.3 + Math.random() * 1.6;
+          a = 0.08 + Math.random() * 0.5;
+
+          ctx.fillStyle = "rgba(16, 14, 12, " + a.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (Math.random() > 0.9) {
+            ctx.strokeStyle = "rgba(16, 14, 12, " + (a * 0.9).toFixed(2) + ")";
+            ctx.lineWidth = 0.7;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(
+              x + (Math.random() - 0.5) * 9,
+              y + (Math.random() - 0.5) * 9
+            );
+            ctx.stroke();
+          }
+        }
+
+        for (i = 0; i < 14; i++) {
+          ctx.fillStyle = "rgba(16, 14, 12, 0.09)";
+          ctx.beginPath();
+          ctx.arc(
+            Math.random() * w,
+            Math.random() * h,
+            1 + Math.random() * 3,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+      }
+
+      drawSpeckles();
+
+      /* ---------- рамка, нарисованная от руки ---------- */
+      function drawFrame() {
+        if (!frameSvg || !sketch) return;
+
+        var rect = sketch.getBoundingClientRect();
+        var w = Math.round(rect.width);
+        var h = Math.round(rect.height);
+        if (w < 20 || h < 20) return;
+
+        frameSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+        frameSvg.setAttribute("width", w);
+        frameSvg.setAttribute("height", h);
+
+        while (frameSvg.firstChild) {
+          frameSvg.removeChild(frameSvg.firstChild);
+        }
+
+        var m = 6;
+        var amp = 2.6;
+        var step = 30;
+        var over = 7;
+
+        function jitter() {
+          return (Math.random() - 0.5) * 2 * amp;
+        }
+
+        function makePath(x1, y1, x2, y2) {
+          var dx = x2 - x1;
+          var dy = y2 - y1;
+          var len = Math.sqrt(dx * dx + dy * dy);
+          var ux = dx / len;
+          var uy = dy / len;
+          var nx = -uy;
+          var ny = ux;
+          var t = -over;
+          var d = "";
+          var px;
+          var py;
+
+          while (t <= len + over) {
+            px = x1 + ux * t + nx * jitter();
+            py = y1 + uy * t + ny * jitter();
+            d += (d ? " L" : "M") + px.toFixed(1) + " " + py.toFixed(1);
+            t += step;
+          }
+
+          px = x1 + ux * (len + over) + nx * jitter();
+          py = y1 + uy * (len + over) + ny * jitter();
+          d += " L" + px.toFixed(1) + " " + py.toFixed(1);
+
+          return d;
+        }
+
+        var edges = [
+          [m, m, w - m, m],
+          [w - m, m, w - m, h - m],
+          [w - m, h - m, m, h - m],
+          [m, h - m, m, m]
+        ];
+
+        edges.forEach(function (e, index) {
+          var path = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path"
+          );
+          path.setAttribute("d", makePath(e[0], e[1], e[2], e[3]));
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "#16140f");
+          path.setAttribute("stroke-width", index === 0 ? "2.2" : "1.9");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+          path.setAttribute("opacity", "0.85");
+          frameSvg.appendChild(path);
+
+          var ghost = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path"
+          );
+          ghost.setAttribute("d", makePath(e[0], e[1], e[2], e[3]));
+          ghost.setAttribute("fill", "none");
+          ghost.setAttribute("stroke", "#16140f");
+          ghost.setAttribute("stroke-width", "1.1");
+          ghost.setAttribute("stroke-linecap", "round");
+          ghost.setAttribute("stroke-linejoin", "round");
+          ghost.setAttribute("opacity", "0.16");
+          ghost.setAttribute(
+            "transform",
+            "translate(" + (Math.random() > 0.5 ? 2 : -2) + " 1.4)"
+          );
+          frameSvg.appendChild(ghost);
+        });
+      }
+
+      drawFrame();
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          drawFrame();
+        });
+      }
+
+      var resizeTimer = null;
+      window.addEventListener("resize", function () {
+        if (resizeTimer) {
+          window.clearTimeout(resizeTimer);
+        }
+        resizeTimer = window.setTimeout(function () {
+          drawSpeckles();
+          drawFrame();
+        }, 180);
+      });
+      /* ---------- фонтанчик чернильных каракулей ---------- */
+      function burstInk(x, y) {
+        var chars = ["♥", "✕", "✱", "+"];
+
+        for (var i = 0; i < 14; i++) {
+          var item = document.createElement("span");
+
+          item.className = "burst";
+          item.textContent = chars[Math.floor(Math.random() * chars.length)];
+          item.style.left = (x + (Math.random() - 0.5) * 56).toFixed(0) + "px";
+          item.style.top = (y + (Math.random() - 0.5) * 44).toFixed(0) + "px";
+          item.style.fontSize = (11 + Math.random() * 16).toFixed(0) + "px";
+          item.style.animationDelay = (Math.random() * 0.16).toFixed(2) + "s";
+          item.style.setProperty("--dx", ((Math.random() - 0.5) * 280).toFixed(0) + "px");
+          item.style.setProperty("--dy", (-30 - Math.random() * 200).toFixed(0) + "px");
+          item.style.setProperty("--rot", ((Math.random() - 0.5) * 200).toFixed(0) + "deg");
+
+          item.addEventListener("animationend", function () {
+            this.remove();
+          });
+
+          document.body.appendChild(item);
+        }
+      }
+
+      /* ---------- шлейф из штрихов ---------- */
+      function spawnTrail(x, y) {
+        var marks = ["✕", "✱", "+", "·"];
+        var mark = document.createElement("span");
+
+        mark.className = "trail";
+        mark.textContent = marks[Math.floor(Math.random() * marks.length)];
+        mark.setAttribute("aria-hidden", "true");
+        mark.style.left = x.toFixed(0) + "px";
+        mark.style.top = y.toFixed(0) + "px";
+        mark.style.fontSize = (9 + Math.random() * 6).toFixed(0) + "px";
+        mark.style.setProperty("--dx", ((Math.random() - 0.5) * 34).toFixed(0) + "px");
+        mark.style.setProperty("--rot", ((Math.random() - 0.5) * 120).toFixed(0) + "deg");
+
+        mark.addEventListener("animationend", function () {
+          this.remove();
+        });
+
+        document.body.appendChild(mark);
+      }
+
+      if (sketch && canHover && !reduceMotion) {
+        var lastTrail = 0;
+
+        sketch.addEventListener("pointermove", function (event) {
+          var now = Date.now();
+
+          if (now - lastTrail > 90) {
+            lastTrail = now;
+            spawnTrail(event.clientX, event.clientY);
+          }
+        });
+      }
+
+      /* ---------- вспыхивающие соринки ---------- */
+      if (!reduceMotion) {
+        var POP_CHARS = ["·", "✕", "✱", "+", "♥"];
+
+        window.setInterval(function () {
+          var pop = document.createElement("span");
+
+          pop.className = "pop";
+          pop.textContent = POP_CHARS[Math.floor(Math.random() * POP_CHARS.length)];
+          pop.setAttribute("aria-hidden", "true");
+          pop.style.left = (6 + Math.random() * 88).toFixed(1) + "vw";
+          pop.style.top = (6 + Math.random() * 84).toFixed(1) + "vh";
+          pop.style.fontSize = (10 + Math.random() * 14).toFixed(0) + "px";
+          pop.style.color = Math.random() > 0.85 ? "#6d6a63" : "#16140f";
+
+          pop.addEventListener("animationend", function () {
+            this.remove();
+          });
+
+          document.body.appendChild(pop);
+        }, 1600);
+      }
+
+      /* =====================================================
+         ТЕКСТ ПЕСНИ (появляется внизу страницы)
+         ✏️ Вставь сюда строки песни по порядку. Два способа:
+
+         1) просто строки — появятся равномерно на весь трек:
+            var LYRICS = ["строка 1", "строка 2", "строка 3"];
+
+         2) со своими секундами (t — секунда начала строки):
+            var LYRICS = [
+              { t: 0,  text: "строка 1" },
+              { t: 14, text: "строка 2" }
+            ];
+
+         Пока список пустой — внизу ничего не показывается.
+         ===================================================== */
+      var LYRICS = [
+        { t: 0,  text: "ванна, красный пол нам не поможет айболит" },      
+        { t: 3, text: "мне уже не больно у тебя чуть-чуть болит" },
+        { t: 6, text : "но я возьму с собой бинты, перемотаю твои руки"},
+        { t: 9, text : "и ты будешь улыбаться, ведь у нас все будет круто"},
+        { t: 12, text : "мы разгонимся на велике, как гоночный болид"},
+        { t: 15, text : "если упадешь, да так, что не смодешь ходить" },
+        { t: 18, text: "я донесу тебя домой, пластырем заклеим колени" },
+        { t: 21, text: "а наутро мы опять будем кататься с тобой вместе (у!)"},
+        { t: 25, text: "если тебя ненавидят, то я"},
+        { t: 30, text: "подарю тебе цветы,чтобы ты знала, как сильно я люблю тебя"},
+        { t: 35, text: "если ты опять заплачешь и начнешь грустить на кухне, то я"},
+        { t: 42, text: "подарю тебе кота, чтобы ты знала, что никогда не будешь одна (у!)"}
+            ];
+
+      var lyricsBox = document.getElementById("lyrics");
+      var lyricsText = document.getElementById("lyricsText");
+      var lyricsIndex = -1;
+      var lyricsSwapTimer = null;
+      var lyricsClock = Date.now();
+      var lyricsPauseTotal = 0;
+      var lyricsPauseStart = null;
+
+      function showLyric(text) {
+        if (!lyricsBox || !lyricsText) return;
+
+        if (lyricsBox.hidden) {
+          lyricsBox.hidden = false;
+        }
+
+        lyricsBox.classList.remove("is-showing");
+
+        if (lyricsSwapTimer) {
+          window.clearTimeout(lyricsSwapTimer);
+        }
+
+        lyricsSwapTimer = window.setTimeout(function () {
+          var words = String(text).split(/\s+/).filter(Boolean);
+          var i;
+
+          lyricsText.textContent = "";
+
+          for (i = 0; i < words.length; i++) {
+            var word = document.createElement("span");
+
+            word.className = "lyrics__word";
+            word.textContent = words[i];
+            word.style.setProperty(
+              "--dur",
+              (2.5 + Math.random() * 1.5).toFixed(2) + "s"
+            );
+            word.style.setProperty(
+              "--delay",
+              (-Math.random() * 3).toFixed(2) + "s"
+            );
+
+            lyricsText.appendChild(word);
+
+            if (i < words.length - 1) {
+              lyricsText.appendChild(document.createTextNode(" "));
+            }
+          }
+
+          lyricsBox.classList.add("is-showing");
+        }, 120);
+      }
+
+      function updateLyrics() {
+        if (!opened || !LYRICS.length || !lyricsBox) return;
+
+        var hasDuration =
+          audio &&
+          typeof audio.duration === "number" &&
+          !isNaN(audio.duration) &&
+          audio.duration > 0;
+
+        var pauseExtra =
+          lyricsPauseStart !== null ? Date.now() - lyricsPauseStart : 0;
+
+        var t = hasDuration
+          ? audio.currentTime
+          : (Date.now() - lyricsClock - lyricsPauseTotal - pauseExtra) / 1000;
+
+        var index = 0;
+        var i;
+
+        if (typeof LYRICS[0] === "object") {
+          for (i = 0; i < LYRICS.length; i++) {
+            if (t >= LYRICS[i].t) {
+              index = i;
+            }
+          }
+        } else {
+          var step = hasDuration ? audio.duration / LYRICS.length : 4;
+          index = Math.min(LYRICS.length - 1, Math.floor(t / step));
+        }
+
+        if (index !== lyricsIndex) {
+          lyricsIndex = index;
+          showLyric(typeof LYRICS[index] === "object" ? LYRICS[index].text : LYRICS[index]);
+        }
+      }
+
+      if (lyricsBox) {
+        window.setInterval(updateLyrics, 300);
+      }
+
+      function playTrack() {
+        if (!audio) return;
+
+        var promise = audio.play();
+
+        if (promise && typeof promise.catch === "function") {
+          promise.catch(function () {
+            window.console &&
+              console.warn(
+                "Музыка не включилась. Проверьте, что файл music.mp3 лежит рядом с файлом открытки."
+              );
+          });
+        }
+      }
+
+      function setHint(text) {
+        if (hint) {
+          hint.textContent = text;
+        }
+      }
+
+      /* ---------- клик по сердцу ---------- */
+      function onHeartClick() {
+        if (!heartBtn) return;
+
+        var rect = heartBtn.getBoundingClientRect();
+        burstInk(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+        if (!opened) {
+          opened = true;
+
+          if (sketch) {
+            sketch.classList.add("sheet-open");
+          }
+
+          lyricsClock = Date.now();
+          playTrack();
+          setHint("ещё раз — пауза");
+          return;
+        }
+
+        if (!audio) {
+          setHint("нажми");
+          return;
+        }
+
+        if (audio.paused) {
+          playTrack();
+          setHint("ещё раз — пауза");
+        } else {
+          audio.pause();
+          setHint("ещё раз — включить");
+        }
+      }
+
+      if (heartBtn) {
+        heartBtn.addEventListener("click", onHeartClick);
+      }
+
+      if (audio) {
+        audio.addEventListener("play", function () {
+          if (opened) setHint("ещё раз — пауза");
+
+          if (lyricsPauseStart !== null) {
+            lyricsPauseTotal += Date.now() - lyricsPauseStart;
+            lyricsPauseStart = null;
+          }
+
+          if (lyricsBox) {
+            lyricsBox.classList.remove("is-paused");
+          }
+        });
+
+        audio.addEventListener("pause", function () {
+          if (opened) setHint("ещё раз — включить");
+
+          lyricsPauseStart = Date.now();
+
+          if (lyricsBox) {
+            lyricsBox.classList.add("is-paused");
+          }
+        });
+      }
+
+    })();
+
+  </script>
+
+</body>
+
+</html>
